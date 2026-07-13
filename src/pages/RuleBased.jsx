@@ -1,16 +1,26 @@
-import { useState } from 'react';
-import RecommendationList from '../components/RecommendationList';
+import { useState } from "react";
+import RecommendationList from "../components/RecommendationList";
 import { useNavigate } from "react-router-dom";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const options = {
-  berat: ['gudeg', 'soto', 'nasgor', 'angkringan', 'sate', 'mieayambakso', 'naspad'],
-  ringan: ['pempek', 'bakpia', 'serabi', 'rotbar', 'martabak', 'dimsum'],
-  minuman: ['kopijoss', 'esthesolo', 'jusbuah', 'wronde', 'dawet', 'wuwuh'],
+  berat: [
+    "gudeg",
+    "soto",
+    "nasgor",
+    "angkringan",
+    "sate",
+    "mieayambakso",
+    "naspad",
+  ],
+  ringan: ["pempek", "bakpia", "serabi", "rotbar", "martabak", "dimsum"],
+  minuman: ["kopijoss", "esthesolo", "jusbuah", "wronde", "dawet", "wuwuh"],
 };
 
 export default function RuleBased() {
   const [category, setCategory] = useState(null);
-  const [jenis, setJenis] = useState('');
+  const [jenis, setJenis] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -21,19 +31,22 @@ export default function RuleBased() {
     setResults([]);
 
     try {
-      const res = await fetch(`https://cicipin-api.duckdns.org/rekomendasi/rule`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jenis: selectedJenis })
+      const res = await fetch(`${API_URL}/rekomendasi/rule`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jenis: selectedJenis }),
       });
 
       const text = await res.text();
       const data = JSON.parse(
-        text.replace(/NaN/g, 'null').replace(/Infinity/g, 'null').replace(/-Infinity/g, 'null')
+        text
+          .replace(/NaN/g, "null")
+          .replace(/Infinity/g, "null")
+          .replace(/-Infinity/g, "null"),
       );
       setResults(data);
     } catch (err) {
-      alert('Gagal mengambil rekomendasi');
+      alert("Gagal mengambil rekomendasi");
       console.error(err);
     } finally {
       setLoading(false);
@@ -57,27 +70,42 @@ export default function RuleBased() {
           ← Kembali ke Beranda
         </button>
 
-        <h2 className="text-2xl font-bold mb-6 text-center">🍜 Rekomendasi Berdasarkan Jenis Makanan</h2>
+        <h2 className="text-2xl font-bold mb-6 text-center">
+          🍜 Rekomendasi Berdasarkan Jenis Makanan
+        </h2>
 
         <div className="mb-10 text-center">
           {!category ? (
             <>
-              <p className="font-medium mb-4">Pilih kategori makanan atau minuman:</p>
+              <p className="font-medium mb-4">
+                Pilih kategori makanan atau minuman:
+              </p>
               <div className="flex justify-center flex-wrap gap-4">
-                <button onClick={() => setCategory('berat')} className="bg-red-500 text-white px-4 py-2 rounded shadow">
+                <button
+                  onClick={() => setCategory("berat")}
+                  className="bg-red-500 text-white px-4 py-2 rounded shadow"
+                >
                   Makanan Berat
                 </button>
-                <button onClick={() => setCategory('ringan')} className="bg-orange-500 text-white px-4 py-2 rounded shadow">
+                <button
+                  onClick={() => setCategory("ringan")}
+                  className="bg-orange-500 text-white px-4 py-2 rounded shadow"
+                >
                   Cemilan
                 </button>
-                <button onClick={() => setCategory('minuman')} className="bg-blue-500 text-white px-4 py-2 rounded shadow">
+                <button
+                  onClick={() => setCategory("minuman")}
+                  className="bg-blue-500 text-white px-4 py-2 rounded shadow"
+                >
                   Minuman
                 </button>
               </div>
             </>
           ) : !jenis ? (
             <>
-              <p className="font-medium mb-4">Pilih jenis <strong>{category}</strong>:</p>
+              <p className="font-medium mb-4">
+                Pilih jenis <strong>{category}</strong>:
+              </p>
               <div className="flex justify-center flex-wrap gap-3">
                 {options[category].map((j) => (
                   <button
@@ -97,7 +125,7 @@ export default function RuleBased() {
               <button
                 onClick={() => {
                   setCategory(null);
-                  setJenis('');
+                  setJenis("");
                   setResults([]);
                 }}
                 className="text-blue-500 hover:underline text-sm"
@@ -110,7 +138,11 @@ export default function RuleBased() {
 
         {/* Hasil Rekomendasi */}
         <div>
-          {loading && <p className="text-gray-500 text-center mt-4">Mengambil rekomendasi...</p>}
+          {loading && (
+            <p className="text-gray-500 text-center mt-4">
+              Mengambil rekomendasi...
+            </p>
+          )}
 
           {!loading && results.length > 0 && (
             <>
@@ -143,7 +175,9 @@ export default function RuleBased() {
             GitHub
           </a>
         </p>
-        <p className="text-xs mt-2">© 2025 <strong>Cicip.in</strong>. All rights reserved.</p>
+        <p className="text-xs mt-2">
+          © 2025 <strong>Cicip.in</strong>. All rights reserved.
+        </p>
       </footer>
     </div>
   );

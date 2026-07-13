@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RecommendationList from "../components/RecommendationList";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export default function LocationBased() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -21,7 +23,7 @@ export default function LocationBased() {
           const longitude = position.coords.longitude;
 
           try {
-            const res = await fetch("https://cicipin-api.duckdns.org/rekomendasi/location", {
+            const res = await fetch(`${API_URL}/rekomendasi/location`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ lat: latitude, lon: longitude }),
@@ -34,7 +36,7 @@ export default function LocationBased() {
                 text
                   .replace(/NaN/g, "null")
                   .replace(/Infinity/g, "null")
-                  .replace(/-Infinity/g, "null")
+                  .replace(/-Infinity/g, "null"),
               );
 
               data = Array.isArray(parsed) ? parsed : [];
@@ -56,7 +58,7 @@ export default function LocationBased() {
           alert("Gagal mendapatkan lokasi.");
           console.error(error);
           setLoading(false);
-        }
+        },
       );
     };
 
@@ -80,20 +82,28 @@ export default function LocationBased() {
           ← Kembali ke Beranda
         </button>
 
-        <h2 className="text-2xl font-bold mb-4">📍 Rekomendasi Berdasarkan Lokasi Anda</h2>
+        <h2 className="text-2xl font-bold mb-4">
+          📍 Rekomendasi Berdasarkan Lokasi Anda
+        </h2>
         <p className="text-sm text-gray-600 mb-4">
-          Sistem kami akan mendeteksi lokasi kamu saat ini dan menampilkan rekomendasi tempat makan terdekat dengan rating tinggi.
+          Sistem kami akan mendeteksi lokasi kamu saat ini dan menampilkan
+          rekomendasi tempat makan terdekat dengan rating tinggi.
         </p>
 
         {loading ? (
-          <p className="text-gray-600 animate-pulse">Mengambil rekomendasi berdasarkan lokasi Anda...</p>
+          <p className="text-gray-600 animate-pulse">
+            Mengambil rekomendasi berdasarkan lokasi Anda...
+          </p>
         ) : results.length === 0 ? (
           <p className="text-red-600">
-            Lokasi terlalu jauh untuk dijangkau. Sistem ini dikhususkan untuk pengguna di Kota Jogja.
+            Lokasi terlalu jauh untuk dijangkau. Sistem ini dikhususkan untuk
+            pengguna di Kota Jogja.
           </p>
         ) : (
           <div className="mt-6">
-            <h3 className="text-xl font-semibold mb-4">Tempat yang Direkomendasikan:</h3>
+            <h3 className="text-xl font-semibold mb-4">
+              Tempat yang Direkomendasikan:
+            </h3>
             <RecommendationList items={results} />
           </div>
         )}
@@ -121,7 +131,9 @@ export default function LocationBased() {
             GitHub
           </a>
         </p>
-        <p className="text-xs mt-2">© 2025 <strong>Cicip.in</strong>. All rights reserved.</p>
+        <p className="text-xs mt-2">
+          © 2025 <strong>Cicip.in</strong>. All rights reserved.
+        </p>
       </footer>
     </div>
   );

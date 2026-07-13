@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RecommendationList from "../components/RecommendationList";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export default function ContentBased() {
   const [allStores, setAllStores] = useState([]);
   const [randomStores, setRandomStores] = useState([]);
@@ -26,7 +28,7 @@ export default function ContentBased() {
     setResults([]);
 
     try {
-      const res = await fetch("https://cicipin-api.duckdns.org/rekomendasi/content", {
+      const res = await fetch(`${API_URL}/rekomendasi/content`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ toko_id: tokoId }),
@@ -37,7 +39,7 @@ export default function ContentBased() {
         text
           .replace(/NaN/g, "null")
           .replace(/Infinity/g, "null")
-          .replace(/-Infinity/g, "null")
+          .replace(/-Infinity/g, "null"),
       );
       setResults(data);
     } catch (err) {
@@ -65,9 +67,12 @@ export default function ContentBased() {
           ← Kembali ke Beranda
         </button>
 
-        <h2 className="text-2xl font-bold mb-2">Rekomendasi Berdasarkan Toko Favorit</h2>
+        <h2 className="text-2xl font-bold mb-2">
+          Rekomendasi Berdasarkan Toko Favorit
+        </h2>
         <p className="text-sm text-gray-600 mb-6">
-          Pilih salah satu toko di bawah yang paling sesuai dengan seleramu. Jika belum cocok, refresh halaman untuk melihat toko lainnya.
+          Pilih salah satu toko di bawah yang paling sesuai dengan seleramu.
+          Jika belum cocok, refresh halaman untuk melihat toko lainnya.
         </p>
 
         {/* Daftar toko acak - scroll horizontal */}
@@ -78,12 +83,18 @@ export default function ContentBased() {
                 key={toko.toko_id}
                 onClick={() => handleSelect(toko.toko_id)}
                 className={`min-w-[200px] sm:min-w-[240px] max-w-[240px] snap-start border rounded-lg p-4 shadow-sm cursor-pointer hover:bg-blue-50 transition-all ${
-                  selectedStoreId === toko.toko_id ? "border-blue-500 bg-blue-100 shadow-md" : ""
+                  selectedStoreId === toko.toko_id
+                    ? "border-blue-500 bg-blue-100 shadow-md"
+                    : ""
                 }`}
               >
                 <h3 className="font-semibold text-lg mb-1">{toko.Title}</h3>
-                <p className="text-xs text-gray-600 mb-1 truncate">{toko.Alamat}</p>
-                <p className="text-sm mb-1">⭐ {toko.Rating} | 💬 {toko.Review} ulasan</p>
+                <p className="text-xs text-gray-600 mb-1 truncate">
+                  {toko.Alamat}
+                </p>
+                <p className="text-sm mb-1">
+                  ⭐ {toko.Rating} | 💬 {toko.Review} ulasan
+                </p>
                 <p className="text-sm text-gray-500">{toko.Harga}</p>
               </div>
             ))}
@@ -92,13 +103,17 @@ export default function ContentBased() {
 
         {/* Loading */}
         {loading && (
-          <p className="text-gray-500 mt-4 animate-pulse">Mengambil rekomendasi...</p>
+          <p className="text-gray-500 mt-4 animate-pulse">
+            Mengambil rekomendasi...
+          </p>
         )}
 
         {/* Rekomendasi */}
         {!loading && results.length > 0 && (
           <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-4">Toko yang Mungkin Kamu Suka:</h3>
+            <h3 className="text-xl font-semibold mb-4">
+              Toko yang Mungkin Kamu Suka:
+            </h3>
             <RecommendationList items={results} />
           </div>
         )}
@@ -126,7 +141,9 @@ export default function ContentBased() {
             GitHub
           </a>
         </p>
-        <p className="text-xs mt-2">© 2025 <strong>Cicip.in</strong>. All rights reserved.</p>
+        <p className="text-xs mt-2">
+          © 2025 <strong>Cicip.in</strong>. All rights reserved.
+        </p>
       </footer>
     </div>
   );
